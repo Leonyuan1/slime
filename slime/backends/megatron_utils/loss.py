@@ -98,7 +98,9 @@ def get_responses(
             end += total_length
             start = end - response_length
             logits_chunk = logits[start - 1 : end - 1]
-            tokens_chunk = tokens[-response_length:]
+            # ``tokens[-0:]`` returns the full tensor. Keep token and logit
+            # chunks empty and aligned when generation ends immediately.
+            tokens_chunk = tokens[-response_length:] if response_length > 0 else tokens[:0]
         elif args.allgather_cp:
             # DSA: global concat then contiguous CP split. Each rank owns logits for
             # global positions [chunk_start, chunk_end).
